@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuel Stock Live</title>
+<meta name="claude:search" content="A Kaizen live fuel stock control-room dashboard with animated glass tanks for furnace oil and diesel. Liquid waves and bubbles change green, amber or red by risk level, with a tap option under each tank to record whether procurement was informed, three buffer tanks, daily history and a side panel for dip readings.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eaf3f8;--mute:#8fa9ba;--glass:rgba(255,255,255,.06);--line:rgba(160,200,225,.18);--ok:#22c55e;--risk:#f59e0b;--crit:#ef4444;--accent:#38bdf8;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:15px/1.5 Barlow,"Segoe UI",Arial,sans-serif;background:#071521;
+background-image:radial-gradient(ellipse 60% 50% at 20% 0%,rgba(56,189,248,.22),transparent 70%),radial-gradient(ellipse 50% 45% at 90% 100%,rgba(34,197,94,.14),transparent 70%),linear-gradient(rgba(120,180,220,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,220,.06) 1px,transparent 1px),linear-gradient(160deg,#0b2233,#06121c 70%);
+background-size:auto,auto,40px 40px,40px 40px,auto;background-attachment:fixed}
+.cn{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--line);background:rgba(7,21,33,.6);backdrop-filter:blur(8px)}
+.kz{display:inline-block;font-size:12px;font-weight:600;color:#071521;background:linear-gradient(90deg,#38bdf8,#22c55e);border-radius:99px;padding:3px 12px}
+h1{margin:6px 0 0;font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.sub{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.clock{font:600 28px/1 "Barlow Condensed",sans-serif;text-align:right}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,button{font:inherit;color:var(--ink)}
+input{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.pri{background:linear-gradient(90deg,#0ea5e9,#16a34a);border:0;color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1200px;margin:0 auto;padding:22px 24px 44px}
+.note{color:var(--mute);font-size:14px;margin:0 0 16px}
+.tanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:24px;backdrop-filter:blur(6px)}
+.top{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center}
+.tank{position:relative;height:320px;border-radius:26px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12) 30%,rgba(255,255,255,.03) 60%,rgba(255,255,255,.08));border:2px solid rgba(180,215,235,.35);box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.tank:after{content:"";position:absolute;left:14%;top:6%;bottom:6%;width:12%;border-radius:20px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.05));pointer-events:none}
+.liq{position:absolute;left:0;right:0;bottom:0;height:0;transition:height 1.6s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 40px var(--c)}
+.liq{background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 55%,#000))}
+.wv{position:absolute;left:0;width:200%;height:26px;top:-22px;background:var(--c);
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 26' preserveAspectRatio='none'%3E%3Cpath d='M0 13 Q25 0 50 13 T100 13 T150 13 T200 13 V26 H0Z'/%3E%3C/svg%3E") 0 0/50% 100% repeat-x;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 26' preserveAspectRatio='none'%3E%3Cpath d='M0 13 Q25 0 50 13 T100 13 T150 13 T200 13 V26 H0Z'/%3E%3C/svg%3E") 0 0/50% 100% repeat-x;animation:wave 3.2s linear infinite}
+.wv.b{opacity:.45;top:-26px;animation-duration:5s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-50%)}}
+.bub{position:absolute;bottom:0;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);animation:rise 4s ease-in infinite;opacity:0}
+@keyframes rise{10%{opacity:.8}100%{transform:translateY(-260px);opacity:0}}
+.mk{position:absolute;left:0;right:0;border-top:2px dashed;font-size:11px;font-weight:600;padding:0 6px;text-align:right;z-index:2}
+.pctin{position:absolute;inset:auto 0 14px;text-align:center;font:700 30px/1 "Barlow Condensed",sans-serif;z-index:3;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+h2{margin:0;font:600 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.big{font:700 58px/1 "Barlow Condensed",sans-serif;margin:12px 0 4px}
+.big small{font-size:22px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:99px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);border:1px solid var(--c)}
+.row{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0;font-size:14px}
+.row span:first-child{color:var(--mute)}
+.proc{margin-top:20px;border-radius:14px;padding:16px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.proc p{margin:0 0 12px;font-weight:600}
+.proc .q{color:var(--mute);font-weight:500;font-size:14px;margin:-6px 0 12px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tg button{padding:14px;font-weight:600;font-size:16px;border-radius:12px}
+.tg button[aria-pressed="true"].y{background:var(--ok);border-color:var(--ok);color:#04220f}
+.tg button[aria-pressed="true"].n{background:var(--crit);border-color:var(--crit);color:#fff}
+.buf{margin-top:22px}
+.bufs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:14px;align-items:center}
+.mini{display:flex;gap:14px;align-items:center}
+.mini .tank{height:110px;width:62px;border-radius:16px;flex:none}
+.mini .liq{--c:#c2843b}
+.tot{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--accent)}
+.mute{color:var(--mute);font-size:13px}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(390px,100%);background:#0b1d2b;border-left:1px solid var(--line);padding:calc(22px + env(safe-area-inset-top,0px)) 22px 22px;transform:translateX(105%);transition:transform .35s;overflow:auto;z-index:20;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+aside.open{transform:none}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:10px 14px}
+legend{font-weight:600;padding:0 4px}
+.f{display:grid;gap:4px;margin:8px 0}.f input{width:100%}
+.calc{font-size:14px;color:var(--accent);font-weight:600}
+@media (prefers-reduced-motion:reduce){.wv,.bub,.dot{animation:none}.liq{transition:none}}
+@media (max-width:420px){.top{grid-template-columns:120px 1fr}.tank{height:260px}.big{font-size:44px}}
+</style></head><body>
+<header>
+<div><span class="kz">Kaizen idea</span><h1>Fuel Stock Live</h1><div class="sub"><span class="dot"></span><span id="sync">Connecting…</span></div></div>
+<div class="ctrl"><div class="clock" id="clock"></div><input type="date" id="day" aria-label="View date"><button id="today">Today</button><button id="fs">⛶ Full screen</button><button class="pri" id="openFeed">Enter readings</button></div>
+</header>
+<main>
+<p class="note" id="note"></p>
+<section class="tanks" id="tanks"></section>
+<section class="card buf"><h2>Furnace oil buffer tanks</h2><div class="bufs" id="bufs"></div></section>
+</main>
+<aside id="feed" aria-label="Data feed">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Data feed</h2><button id="close" aria-label="Close">✕</button></div>
+<p class="mute">Enter today’s dip readings. Litres are calculated automatically.</p>
+<div class="f"><label for="fdate">Date</label><input type="date" id="fdate"></div>
+<fieldset><legend>Furnace oil tank</legend><div class="f"><label for="ffo">Height (cm, max 400)</label><input type="number" id="ffo" min="0" max="400" step="0.1"></div><div class="calc" id="cfo"></div></fieldset>
+<fieldset><legend>Diesel tank</legend><div class="f"><label for="fdi">Height (cm, max 300)</label><input type="number" id="fdi" min="0" max="300" step="0.1"></div><div class="calc" id="cdi"></div></fieldset>
+<fieldset><legend>Furnace oil buffer tanks (litres)</legend>
+<div class="f"><label for="fb1">Buffer tank 1</label><input type="number" id="fb1" min="0"></div>
+<div class="f"><label for="fb2">Buffer tank 2</label><input type="number" id="fb2" min="0"></div>
+<div class="f"><label for="fb3">Buffer tank 3</label><input type="number" id="fb3" min="0"></div></fieldset>
+<button class="pri" id="save" style="width:100%;padding:12px">Save readings</button>
+<div id="msg" style="margin-top:10px"></div>
+</aside>
+<script>
+const T={fo:{name:"Furnace oil",k:71.35,max:400,risk:200,crit:100},di:{name:"Diesel",k:43.711,max:300,risk:100,crit:75}};
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString("en-US");
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=iso(new Date());let data={},db=null,day=today;
+const st=(t,cm)=>cm<=t.crit?["Critical","#ef4444","Critical level: inform procurement immediately."]:cm<=t.risk?["Risk","#f59e0b","Risk level reached: inform procurement to purchase."]:["Healthy","#22c55e","Stock is healthy. No purchase needed yet."];
+const pick=d=>{const k=Object.keys(data).filter(x=>x<=d).sort().pop();return k?data[k]:null};
+const bubbles=()=>[12,30,48,66,80].map((l,i)=>`<span class="bub" style="left:${l}%;animation-delay:${i*.8}s"></span>`).join("");
+const tankHTML=(pct,c,marks)=>`<div class="tank"><div class="liq" data-h="${pct}" style="--c:${c}"><div class="wv b"></div><div class="wv"></div>${bubbles()}</div>${marks||""}</div>`;
+function card(key,r){const t=T[key],cm=r?+r[key]||0:0,L=cm*t.k,cap=t.max*t.k,[s,c,msg]=st(t,cm),pct=Math.min(100,cm/t.max*100),f="n_"+key,v=r?r[f]:null;
+const marks=`<div class="mk" style="bottom:${t.risk/t.max*100}%;border-color:#f59e0b;color:#f59e0b">Risk ${t.risk} cm</div><div class="mk" style="bottom:${t.crit/t.max*100}%;border-color:#ef4444;color:#ef4444">Critical ${t.crit} cm</div><div class="pctin">${pct.toFixed(0)}%</div>`;
+return `<article class="card" style="--c:${c}"><div class="top"><div role="img" aria-label="${t.name} ${pct.toFixed(0)} percent full">${tankHTML(pct,c,marks)}</div>
+<div><h2>${t.name}</h2><div class="big">${fmt(L)} <small>litres</small></div><span class="pill">● ${s}</span>
+<div style="margin-top:14px"><div class="row"><span>Dip height</span><span>${cm} / ${t.max} cm</span></div><div class="row"><span>Capacity</span><span>${fmt(cap)} L</span></div><div class="row"><span>Room to fill</span><span>${fmt(cap-L)} L</span></div></div></div></div>
+<div class="proc"><p>${msg}</p><p class="q">Tap to record: has the procurement department been informed?</p>
+<div class="tg"><button class="y" data-k="${f}" data-v="1" aria-pressed="${v===true}" ${r?"":"disabled"}>✔ Yes, informed</button><button class="n" data-k="${f}" data-v="0" aria-pressed="${v===false}" ${r?"":"disabled"}>✖ Not informed</button></div></div></article>`}
+function render(){const r=pick(day);
+$("note").textContent=!r?"No readings on or before this date. Tap Enter readings to add one.":r.date===day?(day===today?"Live view for today.":"Showing readings for "+day+"."):"No entry for "+day+". Showing the latest earlier entry, "+r.date+".";
+$("tanks").innerHTML=card("fo",r)+card("di",r);
+const b=[1,2,3].map(i=>r?+r["b"+i]||0:0),bm=Math.max(...b,1),main=r?(+r.fo||0)*T.fo.k:0;
+$("bufs").innerHTML=b.map((v,i)=>`<div class="mini">${tankHTML(v/bm*88,"#c2843b")}<div><div class="mute">Buffer tank ${i+1}</div><div class="cn" style="font-size:28px;font-weight:700">${fmt(v)} L</div></div></div>`).join("")+`<div><div class="mute">Total furnace oil (main + buffers)</div><div class="tot">${fmt(main+b[0]+b[1]+b[2])} L</div></div>`;
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".liq").forEach(e=>e.style.height=e.dataset.h+"%")));
+document.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>saveDoc(r.date,{...r,[x.dataset.k]:x.dataset.v==="1"}))}
+async function saveDoc(d,o){data[d]=o;render();if(db){try{await db.doc("readings/"+d).set(o)}catch(e){$("sync").textContent="Save failed, try again"}}else{try{localStorage.setItem("fuel",JSON.stringify(data))}catch(e){}}}
+function calc(){const f=$("ffo").value,d=$("fdi").value;$("cfo").textContent=f?`${f} cm × 71.35 = ${fmt(f*71.35)} L`:"";$("cdi").textContent=d?`${d} cm × 43.711 = ${fmt(d*43.711)} L`:""}
+function fill(d){const r=data[d]||{};$("ffo").value=r.fo??"";$("fdi").value=r.di??"";[1,2,3].forEach(i=>$("fb"+i).value=r["b"+i]??"");calc()}
+$("ffo").oninput=$("fdi").oninput=calc;$("fdate").onchange=()=>fill($("fdate").value);
+$("openFeed").onclick=()=>{$("fdate").value=day;fill(day);$("msg").textContent="";$("feed").classList.add("open");$("ffo").focus()};
+$("close").onclick=()=>$("feed").classList.remove("open");
+$("save").onclick=async()=>{const d=$("fdate").value,fo=parseFloat($("ffo").value),di=parseFloat($("fdi").value);
+if(!d||isNaN(fo)||isNaN(di))return $("msg").textContent="Enter a date and both tank heights.";
+if(fo<0||fo>400||di<0||di>300)return $("msg").textContent="Furnace oil must be 0–400 cm and diesel 0–300 cm.";
+const o=data[d]||{};await saveDoc(d,{date:d,fo,di,b1:+$("fb1").value||0,b2:+$("fb2").value||0,b3:+$("fb3").value||0,n_fo:o.n_fo??null,n_di:o.n_di??null});
+day=d;$("day").value=d;render();$("msg").textContent="Readings saved for "+d+".";$("feed").classList.remove("open")};
+$("day").value=today;$("day").onchange=()=>{day=$("day").value||today;render()};
+$("fs").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){alertBox()}};
+document.addEventListener("fullscreenchange",()=>$("fs").textContent=document.fullscreenElement?"✕ Exit full screen":"⛶ Full screen");
+function alertBox(){$("note").textContent="Full screen is blocked here. Open the dashboard on its own page and press F11 (or the browser’s full screen option)."}
+$("today").onclick=()=>{day=today;$("day").value=today;render()};
+const tick=()=>$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});tick();setInterval(tick,1000);
+try{data=JSON.parse(localStorage.getItem("fuel")||"{}")}catch(e){}
+render();
+(async()=>{db=await window.claude?.use?.("db");if(!db){$("sync").textContent="Saved on this device";return}
+const t=setTimeout(()=>$("sync").textContent="Waiting for data…",10000);
+db.collection("readings").onSnapshot(s=>{clearTimeout(t);const m={};s.docs.forEach(x=>{const v=x.data();if(v&&v.date)m[v.date]=v});data=m;$("sync").textContent="Live monitoring";render()},()=>{clearTimeout(t);$("sync").textContent="Offline"})})();
+</script></body></html>
